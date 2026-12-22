@@ -2,14 +2,14 @@ package source.ds;
 
 public class CustomHashTable<V> {
     private static class Entry<V> {
-        final String key;
+        String key;
         V value;
         Entry<V> next;
 
-        Entry(String key, V value, Entry<V> next) {
+        Entry(String key, V value) {
             this.key = key;
             this.value = value;
-            this.next = next;
+            this.next = null;
         }
     }
 
@@ -17,87 +17,109 @@ public class CustomHashTable<V> {
     private int size;
 
     public CustomHashTable(int initialCapacity) {
-        table = newTable(Math.max(1, initialCapacity));
+        if (initialCapacity < 1) {
+            initialCapacity = 1;
+        }
+        table = newTable(initialCapacity);
+        size = 0;
     }
 
     @SuppressWarnings("unchecked")
     private Entry<V>[] newTable(int length) {
-        return (Entry<V>[]) new Entry<?>[length];
+        return (Entry<V>[]) new Entry[length];
     }
 
-    // DJB2
-    private int hash(String key, int length) {
-        int h = 5381;
+    private int hash(String key) {
+        if (key == null) {
+            throw new IllegalArgumentException("Key khong duoc null");
+        }
+
+        int hashValue = 0;
         for (int i = 0; i < key.length(); i++) {
-            h = h * 33 + key.charAt(i);
+            hashValue = hashValue + key.charAt(i);
         }
-        return (h & 0x7FFFFFFF) % length;
-    }
-
-    private Entry<V> find(String key) {
-        Entry<V> current = table[hash(key, table.length)];
-        while (current != null && !current.key.equals(key)) {
-            current = current.next;
-        }
-        return current;
+        return (hashValue & 0x7FFFFFFF) % table.length;
     }
 
     public void put(String key, V value) {
-        Entry<V> found = find(key);
-        if (found != null) {
-            found.value = value;
-            return;
+        if (key == null) {
+            throw new IllegalArgumentException("Key khong duoc null");
         }
-        int index = hash(key, table.length);
-        table[index] = new Entry<>(key, value, table[index]);
+        if (value == null) {
+            throw new IllegalArgumentException("Value khong duoc null");
+        }
+
+        int index = hash(key);
+        Entry<V> current = table[index];
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                current.value = value;
+                return;
+            }
+            current = current.next;
+        }
+
+        Entry<V> newEntry = new Entry<>(key, value);
+        newEntry.next = table[index];
+        table[index] = newEntry;
         size++;
-        if (size > table.length * 0.75) {
-            rehash();
+
+        if (size > table.length * 3 / 4) {
+            growTable();
         }
     }
 
     public V get(String key) {
-        Entry<V> found = find(key);
-        return found == null ? null : found.value;
-    }
-
-    public boolean containsKey(String key) {
-        return find(key) != null;
-    }
-
-    public V remove(String key) {
-        int index = hash(key, table.length);
+        int index = hash(key);
         Entry<V> current = table[index];
-        Entry<V> prev = null;
 
         while (current != null) {
             if (current.key.equals(key)) {
-                if (prev == null) {
-                    table[index] = current.next;
-                } else {
-                    prev.next = current.next;
-                }
-                size--;
                 return current.value;
             }
-            prev = current;
             current = current.next;
         }
         return null;
     }
 
-    private void rehash() {
-        Entry<V>[] bigger = newTable(table.length * 2);
-        for (Entry<V> head : table) {
-            while (head != null) {
-                Entry<V> next = head.next; // giữ lại trước khi đổi link
-                int index = hash(head.key, bigger.length);
-                head.next = bigger[index];
-                bigger[index] = head;
-                head = next;
+    public boolean containsKey(String key) {
+        return get(key) != null;
+    }
+
+    public V remove(String key) {
+        int index = hash(key);
+        Entry<V> current = table[index];
+        Entry<V> previous = null;
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                if (previous == null) {
+                    table[index] = current.next;
+                } else {
+                    previous.next = current.next;
+                }
+                size--;
+                return current.value;
+            }
+            previous = current;
+            current = current.next;
+        }
+        return null;
+    }
+
+    private void growTable() {
+        Entry<V>[] oldTable = table;
+        table = newTable(oldTable.length * 2);
+        size = 0;
+
+        for (int i = 0; i < oldTable.length; i++) {
+            Entry<V> current = oldTable[i];
+            while (current != null) {
+                put(current.key, current.value);
+                current = current.next;
             }
         }
-        table = bigger;
     }
 
     public int size() {
