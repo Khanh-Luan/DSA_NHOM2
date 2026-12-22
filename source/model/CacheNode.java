@@ -1,8 +1,13 @@
 package source.model;
 
-/**
- * TODO (TV 1): Cai dat nut CacheNode cho Doubly Linked List (url, page, prev, next).
- */
 public class CacheNode {
+    public final String key;   // url
+    public WebPage value;
+    public CacheNode prev;
+    public CacheNode next;
 
+    public CacheNode(String key, WebPage value) {
+        this.key = key;
+        this.value = value;
+    }
 }
