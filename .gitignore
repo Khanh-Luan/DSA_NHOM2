@@ -1,13 +1,8 @@
-# Compiled Java class files
 *.class
-
-# Build output directories
 out/
 bin/
 build/
 target/
-
-# IDE & OS files
 .idea/
 *.iml
 .vscode/
