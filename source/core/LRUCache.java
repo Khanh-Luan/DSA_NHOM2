@@ -1,8 +1,10 @@
 package source.core;
 
-/**
- * TODO (TV 3): Dinh nghia hop dong API chung cho LRUCache (get, put, invalidate, clear, getStats...).
- */
-public interface LRUCache {
+import source.model.WebPage;
 
+public interface LRUCache {
+    WebPage get(String url);      // null nếu miss
+    void put(WebPage page);
+    void invalidate(String url);
+    void clear();
 }

@@ -1,8 +1,9 @@
 package source.model;
 
-/**
- * TODO (TV 1): Cai dat thong ke CacheStats (totalRequests, hits, misses, evictions, hitRate, eviction log).
- */
 public class CacheStats {
+    public long totalRequests, hits, misses, evictions;
 
+    public double hitRate() {
+        return totalRequests == 0 ? 0 : hits * 100.0 / totalRequests;
+    }
 }
