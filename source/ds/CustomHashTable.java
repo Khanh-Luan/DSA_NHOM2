@@ -1,71 +1,74 @@
-package scr.ds;
+package source.ds;
 
-public class CustomHashTable<K, V> {
-    // Entry lưu Key - Value
-    class Entry {
-        K key;
+public class CustomHashTable<V> {
+    private static class Entry<V> {
+        final String key;
         V value;
-        Entry next;
+        Entry<V> next;
 
-        Entry(K key, V value) {
+        Entry(String key, V value, Entry<V> next) {
             this.key = key;
             this.value = value;
+            this.next = next;
         }
     }
 
-    private Entry[] table;
-    private int capacity;
+    private Entry<V>[] table;
+    private int size;
 
-    // Constructor
-    public CustomHashTable(int capacity) {
-        this.capacity = capacity;
-        table = new CustomHashTable.Entry[capacity];
+    public CustomHashTable(int initialCapacity) {
+        table = newTable(Math.max(1, initialCapacity));
     }
 
-    // Hash Function
-    private int hash(K key) {
-        return Math.abs(key.hashCode()) % capacity;
+    @SuppressWarnings("unchecked")
+    private Entry<V>[] newTable(int length) {
+        return (Entry<V>[]) new Entry<?>[length];
     }
 
-    // Thêm phần tử
-    public void put(K key, V value) {
-        int index = hash(key);
+    // DJB2
+    private int hash(String key, int length) {
+        int h = 5381;
+        for (int i = 0; i < key.length(); i++) {
+            h = h * 33 + key.charAt(i);
+        }
+        return (h & 0x7FFFFFFF) % length;
+    }
 
-        Entry current = table[index];
-
-        while (current != null) {
-            if (current.key.equals(key)) {
-                current.value = value;
-                return;
-            }
-
+    private Entry<V> find(String key) {
+        Entry<V> current = table[hash(key, table.length)];
+        while (current != null && !current.key.equals(key)) {
             current = current.next;
         }
-
-        Entry newEntry = new Entry(key, value);
-
-        newEntry.next = table[index];
-        table[index] = newEntry;
+        return current;
     }
 
-    public V get(K key) {
-        int index = hash(key);
-        Entry current = table[index];
-
-        while (current != null) {
-            if (current.key.equals(key)) {
-                return current.value;
-            }
-            current = current.next;
+    public void put(String key, V value) {
+        Entry<V> found = find(key);
+        if (found != null) {
+            found.value = value;
+            return;
         }
-        return null;
+        int index = hash(key, table.length);
+        table[index] = new Entry<>(key, value, table[index]);
+        size++;
+        if (size > table.length * 0.75) {
+            rehash();
+        }
     }
 
-    // Xóa
-    public void remove(K key) {
-        int index = hash(key);
-        Entry current = table[index];
-        Entry prev = null;
+    public V get(String key) {
+        Entry<V> found = find(key);
+        return found == null ? null : found.value;
+    }
+
+    public boolean containsKey(String key) {
+        return find(key) != null;
+    }
+
+    public V remove(String key) {
+        int index = hash(key, table.length);
+        Entry<V> current = table[index];
+        Entry<V> prev = null;
 
         while (current != null) {
             if (current.key.equals(key)) {
@@ -74,16 +77,35 @@ public class CustomHashTable<K, V> {
                 } else {
                     prev.next = current.next;
                 }
-                return;
+                size--;
+                return current.value;
             }
             prev = current;
             current = current.next;
         }
+        return null;
     }
 
-    // Kiểm tra Key tồn tại
-    public boolean containsKey(K key) {
-        return get(key) != null;
+    private void rehash() {
+        Entry<V>[] bigger = newTable(table.length * 2);
+        for (Entry<V> head : table) {
+            while (head != null) {
+                Entry<V> next = head.next; // giữ lại trước khi đổi link
+                int index = hash(head.key, bigger.length);
+                head.next = bigger[index];
+                bigger[index] = head;
+                head = next;
+            }
+        }
+        table = bigger;
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public void clear() {
+        table = newTable(table.length);
+        size = 0;
     }
 }
-
