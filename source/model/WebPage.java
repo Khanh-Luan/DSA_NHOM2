@@ -1,4 +1,4 @@
-package source.model;
+package model;
 
 public class WebPage {
     private final String url;

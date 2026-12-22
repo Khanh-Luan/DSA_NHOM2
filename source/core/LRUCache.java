@@ -1,7 +1,7 @@
-package source.core;
+package core;
 
-import source.model.CacheStats;
-import source.model.WebPage;
+import model.CacheStats;
+import model.WebPage;
 
 public interface LRUCache {
     WebPage get(String url);

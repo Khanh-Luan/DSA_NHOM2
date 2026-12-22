@@ -1,4 +1,4 @@
-package source.model;
+package model;
 
 public class CacheStats {
     private static final int MAX_LOG_ENTRIES = 10;

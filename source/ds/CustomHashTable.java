@@ -1,4 +1,4 @@
-package source.ds;
+package ds;
 
 public class CustomHashTable<K, V> {
     private static final int DEFAULT_CAPACITY = 17;

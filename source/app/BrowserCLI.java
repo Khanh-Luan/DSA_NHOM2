@@ -1,12 +1,12 @@
-package source.app;
+package app;
 
 import java.util.Scanner;
-import source.benchmark.BenchmarkRunner;
-import source.core.BrowserLRUCache;
-import source.ds.CustomHashTable;
-import source.model.CacheNode;
-import source.model.CacheStats;
-import source.model.WebPage;
+import benchmark.BenchmarkRunner;
+import core.BrowserLRUCache;
+import ds.CustomHashTable;
+import model.CacheNode;
+import model.CacheStats;
+import model.WebPage;
 
 public class BrowserCLI {
     private static final String SAMPLE_DATA_PATH = "data/sample_urls.txt";

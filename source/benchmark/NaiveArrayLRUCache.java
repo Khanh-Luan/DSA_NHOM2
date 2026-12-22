@@ -1,8 +1,8 @@
-package source.benchmark;
+package benchmark;
 
-import source.core.LRUCache;
-import source.model.CacheStats;
-import source.model.WebPage;
+import core.LRUCache;
+import model.CacheStats;
+import model.WebPage;
 
 public class NaiveArrayLRUCache implements LRUCache {
     private final int maxItems;

@@ -1,8 +1,8 @@
-package source.benchmark;
+package benchmark;
 
-import source.core.BrowserLRUCache;
-import source.core.LRUCache;
-import source.model.WebPage;
+import core.BrowserLRUCache;
+import core.LRUCache;
+import model.WebPage;
 
 public class BenchmarkRunner {
     private static final int CACHE_CAPACITY = 1000;

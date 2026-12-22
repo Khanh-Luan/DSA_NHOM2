@@ -1,11 +1,11 @@
-package source.test;
+package test;
 
-import source.benchmark.NaiveArrayLRUCache;
-import source.core.BrowserLRUCache;
-import source.ds.CustomDoublyLinkedList;
-import source.ds.CustomHashTable;
-import source.model.CacheNode;
-import source.model.WebPage;
+import benchmark.NaiveArrayLRUCache;
+import core.BrowserLRUCache;
+import ds.CustomDoublyLinkedList;
+import ds.CustomHashTable;
+import model.CacheNode;
+import model.WebPage;
 
 public class LRUCacheTest {
     private static int passed = 0;

@@ -1,4 +1,4 @@
-package source.model;
+package model;
 
 public class CacheNode {
     public final String url;

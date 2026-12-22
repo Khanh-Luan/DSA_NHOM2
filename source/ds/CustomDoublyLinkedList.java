@@ -1,6 +1,6 @@
-package source.ds;
+package ds;
 
-import source.model.CacheNode;
+import model.CacheNode;
 
 public class CustomDoublyLinkedList {
     private final CacheNode head;

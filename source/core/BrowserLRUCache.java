@@ -1,10 +1,10 @@
-package source.core;
+package core;
 
-import source.ds.CustomDoublyLinkedList;
-import source.ds.CustomHashTable;
-import source.model.CacheNode;
-import source.model.CacheStats;
-import source.model.WebPage;
+import ds.CustomDoublyLinkedList;
+import ds.CustomHashTable;
+import model.CacheNode;
+import model.CacheStats;
+import model.WebPage;
 
 public class BrowserLRUCache implements LRUCache {
     private final int maxItems;

@@ -1,4 +1,4 @@
-package source.app;
+package app;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -6,7 +6,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import source.model.WebPage;
+import model.WebPage;
 
 public class MockWebServer {
     private static class PageBlueprint {
