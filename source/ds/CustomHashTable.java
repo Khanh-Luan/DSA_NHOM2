@@ -1,56 +1,68 @@
-package source.ds;
+package ds;
 
-public class CustomHashTable<V> {
-    private static class Entry<V> {
-        String key;
+public class CustomHashTable<K, V> {
+    private static final int DEFAULT_CAPACITY = 17;
+    private static final double LOAD_FACTOR_THRESHOLD = 0.75;
+
+    private static class Entry<K, V> {
+        final K key;
         V value;
-        Entry<V> next;
+        Entry<K, V> next;
 
-        Entry(String key, V value) {
+        Entry(K key, V value, Entry<K, V> next) {
             this.key = key;
             this.value = value;
-            this.next = null;
+            this.next = next;
         }
     }
 
-    private Entry<V>[] table;
+    private Entry<K, V>[] table;
+    private int capacity;
     private int size;
+    private final boolean autoRehash;
+    private int rehashCount;
 
-    public CustomHashTable(int initialCapacity) {
-        if (initialCapacity < 1) {
-            initialCapacity = 1;
-        }
-        table = newTable(initialCapacity);
-        size = 0;
+    public CustomHashTable() {
+        this(DEFAULT_CAPACITY, true);
+    }
+
+    public CustomHashTable(int capacity) {
+        this(capacity, true);
     }
 
     @SuppressWarnings("unchecked")
-    private Entry<V>[] newTable(int length) {
-        return (Entry<V>[]) new Entry[length];
+    public CustomHashTable(int capacity, boolean autoRehash) {
+        if (capacity < 1) {
+            capacity = DEFAULT_CAPACITY;
+        }
+        this.capacity = capacity;
+        this.table = (Entry<K, V>[]) new Entry<?, ?>[this.capacity];
+        this.size = 0;
+        this.autoRehash = autoRehash;
+        this.rehashCount = 0;
     }
 
-    private int hash(String key) {
-        if (key == null) {
-            throw new IllegalArgumentException("Key khong duoc null");
+    private int computeRawHash(K key) {
+        String text = (key instanceof String) ? (String) key : String.valueOf(key);
+        int h = 0;
+        for (int i = 0; i < text.length(); i++) {
+            h = h * 31 + text.charAt(i);
         }
-
-        int hashValue = 0;
-        for (int i = 0; i < key.length(); i++) {
-            hashValue = hashValue + key.charAt(i);
-        }
-        return (hashValue & 0x7FFFFFFF) % table.length;
+        return h;
     }
 
-    public void put(String key, V value) {
+    private int hash(K key, int bucketCount) {
+        int rawHash = computeRawHash(key);
+        return (rawHash & 0x7FFFFFFF) % bucketCount;
+    }
+
+    public void put(K key, V value) {
         if (key == null) {
-            throw new IllegalArgumentException("Key khong duoc null");
-        }
-        if (value == null) {
-            throw new IllegalArgumentException("Value khong duoc null");
+            throw new IllegalArgumentException("Key khong duoc null.");
         }
 
-        int index = hash(key);
-        Entry<V> current = table[index];
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
 
         while (current != null) {
             if (current.key.equals(key)) {
@@ -60,19 +72,20 @@ public class CustomHashTable<V> {
             current = current.next;
         }
 
-        Entry<V> newEntry = new Entry<>(key, value);
-        newEntry.next = table[index];
-        table[index] = newEntry;
+        table[index] = new Entry<>(key, value, table[index]);
         size++;
 
-        if (size > table.length * 3 / 4) {
-            growTable();
+        if (autoRehash && ((double) size / capacity) > LOAD_FACTOR_THRESHOLD) {
+            rehash();
         }
     }
 
-    public V get(String key) {
-        int index = hash(key);
-        Entry<V> current = table[index];
+    public V get(K key) {
+        if (key == null) {
+            return null;
+        }
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
 
         while (current != null) {
             if (current.key.equals(key)) {
@@ -83,51 +96,108 @@ public class CustomHashTable<V> {
         return null;
     }
 
-    public boolean containsKey(String key) {
+    public V remove(K key) {
+        if (key == null) {
+            return null;
+        }
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
+        Entry<K, V> prev = null;
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                if (prev == null) {
+                    table[index] = current.next;
+                } else {
+                    prev.next = current.next;
+                }
+                V removedValue = current.value;
+                current.next = null;
+                size--;
+                return removedValue;
+            }
+            prev = current;
+            current = current.next;
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    public void rehash() {
+        int newCapacity = capacity * 2 + 1;
+        Entry<K, V>[] newTable = (Entry<K, V>[]) new Entry<?, ?>[newCapacity];
+
+        for (int i = 0; i < capacity; i++) {
+            Entry<K, V> current = table[i];
+            while (current != null) {
+                Entry<K, V> nextEntry = current.next;
+                int newIndex = hash(current.key, newCapacity);
+                current.next = newTable[newIndex];
+                newTable[newIndex] = current;
+                current = nextEntry;
+            }
+            table[i] = null;
+        }
+
+        this.table = newTable;
+        this.capacity = newCapacity;
+        this.rehashCount++;
+    }
+
+    public boolean containsKey(K key) {
         return get(key) != null;
     }
 
-    public V remove(String key) {
-        int index = hash(key);
-        Entry<V> current = table[index];
-        Entry<V> previous = null;
-
-        while (current != null) {
-            if (current.key.equals(key)) {
-                if (previous == null) {
-                    table[index] = current.next;
-                } else {
-                    previous.next = current.next;
-                }
-                size--;
-                return current.value;
-            }
-            previous = current;
-            current = current.next;
+    public void clear() {
+        for (int i = 0; i < capacity; i++) {
+            table[i] = null;
         }
-        return null;
-    }
-
-    private void growTable() {
-        Entry<V>[] oldTable = table;
-        table = newTable(oldTable.length * 2);
         size = 0;
-
-        for (int i = 0; i < oldTable.length; i++) {
-            Entry<V> current = oldTable[i];
-            while (current != null) {
-                put(current.key, current.value);
-                current = current.next;
-            }
-        }
     }
 
-    public int size() {
+    public int getSize() {
         return size;
     }
 
-    public void clear() {
-        table = newTable(table.length);
-        size = 0;
+    public boolean isEmpty() {
+        return size == 0;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public double getLoadFactor() {
+        return (double) size / capacity;
+    }
+
+    public int getRehashCount() {
+        return rehashCount;
+    }
+
+    public int getMaxChainLength() {
+        int maxLen = 0;
+        for (int i = 0; i < capacity; i++) {
+            int len = 0;
+            Entry<K, V> current = table[i];
+            while (current != null) {
+                len++;
+                current = current.next;
+            }
+            if (len > maxLen) {
+                maxLen = len;
+            }
+        }
+        return maxLen;
+    }
+
+    public int getUsedBucketCount() {
+        int used = 0;
+        for (int i = 0; i < capacity; i++) {
+            if (table[i] != null) {
+                used++;
+            }
+        }
+        return used;
     }
 }
