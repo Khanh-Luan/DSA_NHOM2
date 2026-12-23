@@ -1,77 +1,157 @@
 package ds;
 
-import model.CacheNode;
+public class CustomHashTable<K, V> {
+    private static final int DEFAULT_CAPACITY = 17;
+    private static final double LOAD_FACTOR_THRESHOLD = 0.75;
 
-public class CustomDoublyLinkedList {
-    private final CacheNode head;
-    private final CacheNode tail;
+    private static class Entry<K, V> {
+        final K key;
+        V value;
+        Entry<K, V> next;
+
+        Entry(K key, V value, Entry<K, V> next) {
+            this.key = key;
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    private Entry<K, V>[] table;
+    private int capacity;
     private int size;
+    private final boolean autoRehash;
+    private int rehashCount;
 
-    public CustomDoublyLinkedList() {
-        this.head = new CacheNode();
-        this.tail = new CacheNode();
-        this.head.next = this.tail;
-        this.tail.prev = this.head;
+    public CustomHashTable() {
+        this(DEFAULT_CAPACITY, true);
+    }
+
+    public CustomHashTable(int capacity) {
+        this(capacity, true);
+    }
+
+    @SuppressWarnings("unchecked")
+    public CustomHashTable(int capacity, boolean autoRehash) {
+        if (capacity < 1) {
+            capacity = DEFAULT_CAPACITY;
+        }
+        this.capacity = capacity;
+        this.table = (Entry<K, V>[]) new Entry<?, ?>[this.capacity];
         this.size = 0;
+        this.autoRehash = autoRehash;
+        this.rehashCount = 0;
     }
 
-    public void addFirst(CacheNode node) {
-        if (node == null) {
-            return;
+    private int computeRawHash(K key) {
+        String text = (key instanceof String) ? (String) key : String.valueOf(key);
+        int h = 0;
+        for (int i = 0; i < text.length(); i++) {
+            h = h * 31 + text.charAt(i);
         }
-        node.next = head.next;
-        node.prev = head;
-        head.next.prev = node;
-        head.next = node;
+        return h;
+    }
+
+    private int hash(K key, int bucketCount) {
+        int rawHash = computeRawHash(key);
+        return (rawHash & 0x7FFFFFFF) % bucketCount;
+    }
+
+    public void put(K key, V value) {
+        if (key == null) {
+            throw new IllegalArgumentException("Key khong duoc null.");
+        }
+
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                current.value = value;
+                return;
+            }
+            current = current.next;
+        }
+
+        table[index] = new Entry<>(key, value, table[index]);
         size++;
-    }
 
-    public void removeNode(CacheNode node) {
-        if (node == null || node == head || node == tail || node.prev == null || node.next == null) {
-            return;
+        if (autoRehash && ((double) size / capacity) > LOAD_FACTOR_THRESHOLD) {
+            rehash();
         }
-        node.prev.next = node.next;
-        node.next.prev = node.prev;
-        node.prev = null;
-        node.next = null;
-        size--;
     }
 
-    public void moveToHead(CacheNode node) {
-        if (node == null || node == head.next) {
-            return;
-        }
-        removeNode(node);
-        addFirst(node);
-    }
-
-    public CacheNode removeLast() {
-        if (size == 0) {
+    public V get(K key) {
+        if (key == null) {
             return null;
         }
-        CacheNode lruNode = tail.prev;
-        removeNode(lruNode);
-        return lruNode;
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                return current.value;
+            }
+            current = current.next;
+        }
+        return null;
     }
 
-    public CacheNode peekFirst() {
-        return size == 0 ? null : head.next;
+    public V remove(K key) {
+        if (key == null) {
+            return null;
+        }
+        int index = hash(key, capacity);
+        Entry<K, V> current = table[index];
+        Entry<K, V> prev = null;
+
+        while (current != null) {
+            if (current.key.equals(key)) {
+                if (prev == null) {
+                    table[index] = current.next;
+                } else {
+                    prev.next = current.next;
+                }
+                V removedValue = current.value;
+                current.next = null;
+                size--;
+                return removedValue;
+            }
+            prev = current;
+            current = current.next;
+        }
+        return null;
     }
 
-    public CacheNode peekLast() {
-        return size == 0 ? null : tail.prev;
+    @SuppressWarnings("unchecked")
+    public void rehash() {
+        int newCapacity = capacity * 2 + 1;
+        Entry<K, V>[] newTable = (Entry<K, V>[]) new Entry<?, ?>[newCapacity];
+
+        for (int i = 0; i < capacity; i++) {
+            Entry<K, V> current = table[i];
+            while (current != null) {
+                Entry<K, V> nextEntry = current.next;
+                int newIndex = hash(current.key, newCapacity);
+                current.next = newTable[newIndex];
+                newTable[newIndex] = current;
+                current = nextEntry;
+            }
+            table[i] = null;
+        }
+
+        this.table = newTable;
+        this.capacity = newCapacity;
+        this.rehashCount++;
+    }
+
+    public boolean containsKey(K key) {
+        return get(key) != null;
     }
 
     public void clear() {
-        CacheNode curr = head.next;
-        while (curr != tail) {
-            CacheNode nextNode = curr.next;
-            curr.prev = null;
-            curr.next = null;
-            curr = nextNode;
+        for (int i = 0; i < capacity; i++) {
+            table[i] = null;
         }
-        head.next = tail;
-        tail.prev = head;
         size = 0;
     }
 
@@ -83,25 +163,41 @@ public class CustomDoublyLinkedList {
         return size == 0;
     }
 
-    public CacheNode[] toOrderedArray() {
-        CacheNode[] result = new CacheNode[size];
-        CacheNode curr = head.next;
-        int idx = 0;
-        while (curr != tail && idx < size) {
-            result[idx++] = curr;
-            curr = curr.next;
-        }
-        return result;
+    public int getCapacity() {
+        return capacity;
     }
 
-    public CacheNode[] toReverseArray() {
-        CacheNode[] result = new CacheNode[size];
-        CacheNode curr = tail.prev;
-        int idx = 0;
-        while (curr != head && idx < size) {
-            result[idx++] = curr;
-            curr = curr.prev;
+    public double getLoadFactor() {
+        return (double) size / capacity;
+    }
+
+    public int getRehashCount() {
+        return rehashCount;
+    }
+
+    public int getMaxChainLength() {
+        int maxLen = 0;
+        for (int i = 0; i < capacity; i++) {
+            int len = 0;
+            Entry<K, V> current = table[i];
+            while (current != null) {
+                len++;
+                current = current.next;
+            }
+            if (len > maxLen) {
+                maxLen = len;
+            }
         }
-        return result;
+        return maxLen;
+    }
+
+    public int getUsedBucketCount() {
+        int used = 0;
+        for (int i = 0; i < capacity; i++) {
+            if (table[i] != null) {
+                used++;
+            }
+        }
+        return used;
     }
 }
