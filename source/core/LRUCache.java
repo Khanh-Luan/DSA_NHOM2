@@ -1,10 +1,22 @@
-package source.core;
+package core;
 
-import source.model.WebPage;
+import model.CacheStats;
+import model.WebPage;
 
 public interface LRUCache {
-    WebPage get(String url);      // null nếu miss
-    void put(WebPage page);
-    void invalidate(String url);
+    WebPage get(String url);
+
+    boolean put(WebPage page);
+
+    boolean invalidate(String url);
+
     void clear();
+
+    int getItemCount();
+
+    long getCurrentBytes();
+
+    CacheStats getStats();
+
+    WebPage[] getOrderedPages();
 }
