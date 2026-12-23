@@ -190,7 +190,7 @@ public class NaiveArrayLRUCache implements LRUCache {
     public CacheStats getStats() {
         return stats;
     }
-
+ 
     @Override
     public WebPage[] getOrderedPages() {
         WebPage[] copy = new WebPage[count];
