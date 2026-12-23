@@ -85,7 +85,7 @@ public class BenchmarkRunner {
         System.out.printf("  %,11d | %10.2f ms | %11.2f ms | %8.1fx  | %7.2f%%%n",
                 ops, fastMs, slowMs, speedup, fastCache.getStats().getHitRate());
     }
-
+ 
     private static long executeTrace(LRUCache cache, WebPage[] pagePool, int[] workload) {
         long start = System.nanoTime();
         for (int i = 0; i < workload.length; i++) {
