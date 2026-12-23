@@ -1,13 +1,22 @@
-package source.model;
+package model;
 
 public class CacheNode {
-    public final String key;   // url
-    public WebPage value;
+    public final String url;
+    public WebPage page;
     public CacheNode prev;
     public CacheNode next;
 
-    public CacheNode(String key, WebPage value) {
-        this.key = key;
-        this.value = value;
+    public CacheNode() {
+        this.url = null;
+        this.page = null;
+        this.prev = null;
+        this.next = null;
+    }
+
+    public CacheNode(String url, WebPage page) {
+        this.url = url;
+        this.page = page;
+        this.prev = null;
+        this.next = null;
     }
 }
