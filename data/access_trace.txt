@@ -1,5 +1,5 @@
 # Chuoi truy cap trinh duyet mau (300 luot, 20 URL duy nhat)
-# Moi dong la 1 URL truy cap. Dong bat dau bang # la chu thich.
+# Moi dong la 1 URL truy cap.
 #
 # Giai doan 1 (100 luot): Nhom trang lam viec A (google, github, stackoverflow, docs.oracle, chatgpt)
 # Co tinh cuc bo thoi gian cao -> LRU va LFU vuot troi FIFO
