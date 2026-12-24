@@ -17,10 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import model.CacheStats;
 
-// Doc file chuoi truy cap, chay mo phong, in bang so sanh, ve bieu do ASCII / CSV / HTML
 public class TraceSimulator {
 
-    // Chuan hoa URL don gian: bo http://, https:// va dau / o cuoi
     public static String normalizeUrl(String raw) {
         if (raw == null) {
             return "";
@@ -35,10 +33,13 @@ public class TraceSimulator {
         while (s.endsWith("/") && s.length() > 1) {
             s = s.substring(0, s.length() - 1);
         }
-        return s;
+        int slash = s.indexOf('/');
+        if (slash < 0) {
+            return s.toLowerCase(Locale.ROOT);
+        }
+        return s.substring(0, slash).toLowerCase(Locale.ROOT) + s.substring(slash);
     }
 
-    // Doc chuoi truy cap tu file van ban (bo dong trong va dong #)
     public static String[] loadTrace(String filePath) throws IOException {
         String[] buf = new String[64];
         int n = 0;
@@ -96,7 +97,6 @@ public class TraceSimulator {
         return res;
     }
 
-    // Chay chi tiet tung buoc cho 1 chien luoc
     public static void runStepByStep(CachePolicy cache, String[] trace) {
         System.out.println("\n--- " + cache.getName() + " ---");
         for (int i = 0; i < trace.length; i++) {
@@ -121,7 +121,6 @@ public class TraceSimulator {
         }
     }
 
-    // Mo phong nhieu muc k, in bang + bieu do cot ASCII va xuat file CSV + HTML
     public static void runComparison(String tracePath, String csvPath, String htmlPath) {
         try {
             String[] trace = loadTrace(tracePath);
@@ -230,7 +229,6 @@ public class TraceSimulator {
         }
     }
 
-    // Xuat trang HTML don gian co bieu do duong SVG + bang ket qua
     private static void exportSimpleChartHtml(
             String path, String tracePath, int total, int unique,
             int[] ks, double[] lruRates, double[] fifoRates, double[] lfuRates) throws IOException {

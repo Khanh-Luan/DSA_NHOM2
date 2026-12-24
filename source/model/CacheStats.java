@@ -1,6 +1,5 @@
 package model;
 
-// Luu thong ke HIT, MISS, so lan loai trang va ti le trung (Hit Rate %)
 public class CacheStats {
     private int hits;
     private int misses;

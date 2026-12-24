@@ -2,7 +2,6 @@ package core;
 
 import model.CacheStats;
 
-// Giao dien chung cho 3 chien luoc thay trang: LRU, FIFO va LFU
 public interface CachePolicy {
     String getName();
 
