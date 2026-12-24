@@ -2,7 +2,6 @@ package ds;
 
 import model.CacheNode;
 
-// Danh sach lien ket kep co 2 nut canh head va tail (theo Buoi 9 - Slide 44 & 51)
 public class DoublyLinkedList {
     private final CacheNode head;
     private final CacheNode tail;
@@ -16,7 +15,6 @@ public class DoublyLinkedList {
         size = 0;
     }
 
-    // Chen nut moi vao ngay sau head - O(1)
     public void addFirst(CacheNode node) {
         if (node == null) {
             return;
@@ -28,7 +26,6 @@ public class DoublyLinkedList {
         size++;
     }
 
-    // Go mot nut bat ky ra khoi danh sach - O(1)
     public void remove(CacheNode node) {
         if (node == null || node == head || node == tail || node.prev == null || node.next == null) {
             return;
@@ -40,7 +37,6 @@ public class DoublyLinkedList {
         size--;
     }
 
-    // Dua nut len ngay sau head (moi dung nhat) - O(1)
     public void moveToHead(CacheNode node) {
         if (node == null || node == head.next) {
             return;
@@ -49,7 +45,6 @@ public class DoublyLinkedList {
         addFirst(node);
     }
 
-    // Xoa va tra ve nut cuoi cung (ngay truoc tail) - O(1)
     public CacheNode removeLast() {
         if (size == 0) {
             return null;

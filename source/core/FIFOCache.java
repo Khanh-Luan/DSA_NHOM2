@@ -5,8 +5,6 @@ import ds.MyHashMap;
 import model.CacheNode;
 import model.CacheStats;
 
-// Bo dem FIFO (First-In, First-Out): bo trang vao som nhat - O(1)
-// Khac LRU: khi HIT hoac put trung URL thi KHONG doi vi tri trong danh sach
 public class FIFOCache implements CachePolicy {
     private final int capacity;
     private final MyHashMap<String, CacheNode> map;
@@ -41,7 +39,6 @@ public class FIFOCache implements CachePolicy {
             stats.recordMiss();
             return null;
         }
-        // FIFO: giu nguyen thu tu vao bo dem, khong dua len dau
         stats.recordHit();
         return node.url;
     }

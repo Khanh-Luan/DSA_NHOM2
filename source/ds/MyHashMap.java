@@ -1,6 +1,5 @@
 package ds;
 
-// Bang bam day chuyen (Separate Chaining) tu cai dat - theo Buoi 8 (Slide 10-11 & B12)
 public class MyHashMap<K, V> {
     private static final int DEFAULT_CAPACITY = 17;
     private static final double LOAD_LIMIT = 0.75;
@@ -37,7 +36,6 @@ public class MyHashMap<K, V> {
         this.collisions = 0;
     }
 
-    // Ham bam luon tra ve chi so khong am trong [0, mod - 1] (an toan voi ca so am)
     private int hash(K key, int mod) {
         return ((key.hashCode() % mod) + mod) % mod;
     }
@@ -61,7 +59,6 @@ public class MyHashMap<K, V> {
         table[idx] = new Entry<>(key, value, table[idx]);
         size++;
 
-        // Tang kich thuoc bang khi he so tai alpha = size / capacity > 0.75
         if ((double) size / capacity > LOAD_LIMIT) {
             rehash();
         }

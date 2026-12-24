@@ -5,8 +5,6 @@ import ds.MyHashMap;
 import model.CacheNode;
 import model.CacheStats;
 
-// Bo dem LFU (Least Frequently Used): bo trang it duoc dung nhat - O(1)
-// Neu nhieu trang cung tan suat nho nhat (minFreq) thi bo trang lau nhat chua dung (LRU)
 public class LFUCache implements CachePolicy {
     private final int capacity;
     private final MyHashMap<String, CacheNode> keyMap;

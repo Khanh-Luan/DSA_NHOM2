@@ -9,8 +9,6 @@ import java.util.Locale;
 import java.util.Scanner;
 import model.CacheStats;
 
-// Giao dien dong lenh cho De tai 15 - Nhom 02: Bo dem LRU cho trinh duyet
-// Ho tro menu tuong tac va 2 co: --demo | --simulate [file]
 public class BrowserCLI {
     private static final String DEFAULT_TRACE = "data/access_trace.txt";
     private static final String DEMO_TRACE = "data/access_trace_demo.txt";

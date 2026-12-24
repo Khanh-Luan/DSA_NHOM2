@@ -8,7 +8,6 @@ import ds.DoublyLinkedList;
 import ds.MyHashMap;
 import model.CacheNode;
 
-// Kiem thu don gian cho toan bo De tai 15 (khong dung JUnit)
 public class CacheTest {
     private static int pass = 0;
     private static int fail = 0;
@@ -84,7 +83,6 @@ public class CacheTest {
         must(map.size() == 30 && map.getLoadFactor() <= 0.75, "Loi tu dong rehash");
         must("v15".equals(map.get("site15.com")), "Loi get sau rehash");
 
-        // Chuoi va cham co chu dich tu Buoi 8 (Slide 18)
         MyHashMap<String, Integer> col = new MyHashMap<>(17);
         String[] keys = {"Aa", "BB", "AaAa", "AaBB", "BBAa", "BBBB"};
         for (int i = 0; i < keys.length; i++) {
@@ -124,7 +122,6 @@ public class CacheTest {
                 && fifo.getStats().getEvictions() == 2, "Sai thong ke FIFO");
         must(fifo.getState().equals("E -> D -> C"), "Sai thu tu FIFO: " + fifo.getState());
 
-        // Tinh cuc bo: A duoc dung lai truoc khi bi duoi -> LRU thang FIFO
         String[] local = {"A", "B", "C", "A", "D", "A"};
         LRUCache lru2 = new LRUCache(3);
         FIFOCache fifo2 = new FIFOCache(3);
@@ -141,10 +138,10 @@ public class CacheTest {
         lfu.put("1");
         lfu.put("2");
         must(lfu.get("1") != null, "1 phai HIT (freq 2)");
-        lfu.put("3"); // bo 2 (freq 1)
+        lfu.put("3");
         must("2".equals(lfu.getLastEvicted()), "Phai bo 2");
         must(lfu.get("3") != null, "3 phai HIT (freq 2)");
-        lfu.put("4"); // 1 va 3 cung freq 2 -> bo 1 vi cu hon (LRU)
+        lfu.put("4");
         must("1".equals(lfu.getLastEvicted()), "Hoa tan suat phai bo 1");
         must(lfu.getSize() == 2 && lfu.getMinFreq() == 1, "Sai size/minFreq");
     }

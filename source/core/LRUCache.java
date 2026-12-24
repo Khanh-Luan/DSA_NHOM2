@@ -5,8 +5,6 @@ import ds.MyHashMap;
 import model.CacheNode;
 import model.CacheStats;
 
-// Bo dem LRU (Least Recently Used): bo trang lau nhat khong dung - O(1)
-// Dau danh sach = moi dung nhat (MRU), cuoi danh sach = lau nhat (LRU)
 public class LRUCache implements CachePolicy {
     private final int capacity;
     private final MyHashMap<String, CacheNode> map;
@@ -41,7 +39,6 @@ public class LRUCache implements CachePolicy {
             stats.recordMiss();
             return null;
         }
-        // Vua truy cap -> dua len dau danh sach
         list.moveToHead(node);
         stats.recordHit();
         return node.url;
@@ -61,7 +58,7 @@ public class LRUCache implements CachePolicy {
         if (list.size() >= capacity) {
             CacheNode old = list.removeLast();
             if (old != null) {
-                map.remove(old.url); // nho xoa khoi map (Buoi 9 - Slide 51)
+                map.remove(old.url);
                 lastEvicted = old.url;
                 stats.recordEviction();
             }
