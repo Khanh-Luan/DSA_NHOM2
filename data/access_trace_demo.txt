@@ -1,4 +1,4 @@
-# Chuoi truy cap mau ngan (16 luot, 7 URL duy nhat) - de do tay khi van dap voi k = 3
+# Chuoi truy cap mau ngan (16 luot, 7 URL duy nhat)
 google.com
 github.com
 docs.oracle.com
