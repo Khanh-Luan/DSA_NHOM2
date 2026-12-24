@@ -1,94 +1,41 @@
 package model;
 
+// Luu thong ke HIT, MISS, so lan loai trang va ti le trung (Hit Rate %)
 public class CacheStats {
-    private static final int MAX_LOG_ENTRIES = 10;
-
-    private long totalRequests;
-    private long hits;
-    private long misses;
-    private long evictions;
-    private long expirations;
-
-    private final String[] recentEvictions;
-    private int logHead;
-    private int logCount;
-
-    public CacheStats() {
-        this.recentEvictions = new String[MAX_LOG_ENTRIES];
-    }
+    private int hits;
+    private int misses;
+    private int evictions;
 
     public void recordHit() {
-        totalRequests++;
         hits++;
     }
 
     public void recordMiss() {
-        totalRequests++;
         misses++;
     }
 
-    public void recordExpiration() {
-        expirations++;
-    }
-
-    public void recordEviction(String url, String reason) {
+    public void recordEviction() {
         evictions++;
-        String entry = url + " (" + reason + ")";
-        int writeIndex = (logHead + logCount) % MAX_LOG_ENTRIES;
-        if (logCount == MAX_LOG_ENTRIES) {
-            recentEvictions[logHead] = entry;
-            logHead = (logHead + 1) % MAX_LOG_ENTRIES;
-        } else {
-            recentEvictions[writeIndex] = entry;
-            logCount++;
-        }
     }
 
-    public double getHitRate() {
-        if (totalRequests == 0) {
-            return 0.0;
-        }
-        return (hits * 100.0) / totalRequests;
-    }
-
-    public long getTotalRequests() {
-        return totalRequests;
-    }
-
-    public long getHits() {
+    public int getHits() {
         return hits;
     }
 
-    public long getMisses() {
+    public int getMisses() {
         return misses;
     }
 
-    public long getEvictions() {
+    public int getEvictions() {
         return evictions;
     }
 
-    public long getExpirations() {
-        return expirations;
+    public int getTotal() {
+        return hits + misses;
     }
 
-    public String[] getRecentEvictionLogs() {
-        String[] result = new String[logCount];
-        for (int i = 0; i < logCount; i++) {
-            result[i] = recentEvictions[(logHead + i) % MAX_LOG_ENTRIES];
-        }
-        return result;
-    }
-
-    public void reset() {
-        totalRequests = 0;
-        hits = 0;
-        misses = 0;
-        evictions = 0;
-        expirations = 0;
-        logHead = 0;
-        logCount = 0;
-        for (int i = 0; i < MAX_LOG_ENTRIES; i++) {
-            recentEvictions[i] = null;
-        }
+    public double getHitRate() {
+        int total = getTotal();
+        return total == 0 ? 0.0 : (hits * 100.0) / total;
     }
 }

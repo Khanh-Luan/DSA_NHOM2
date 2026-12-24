@@ -1,9 +1,0 @@
-google.com|Google Search|80|0|Google Tim Kiem
-github.com|GitHub|120|0|Kho ma nguon GitHub
-docs.oracle.com|Java Docs|110|0|Tai lieu Java chinh thuc
-vnexpress.net|VnExpress|95|30|Tin tuc cap nhat (TTL 30s)
-stackoverflow.com|Stack Overflow|105|0|Hoi dap lap trinh
-youtube.com|YouTube|300|0|Trang video (300 KB)
-weather.vn|Thoi Tiet|40|5|Du bao thoi tiet (TTL 5s)
-wikipedia.org|Wikipedia|150|0|Bach khoa toan thu mo
-4k-stream.tv|4K Live Stream|800|0|Video 4K (800 KB)

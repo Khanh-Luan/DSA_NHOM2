@@ -1,0 +1,17 @@
+# Chuoi truy cap mau ngan (16 luot, 7 URL duy nhat) - de do tay khi van dap voi k = 3
+google.com
+github.com
+docs.oracle.com
+google.com
+vnexpress.net
+google.com
+stackoverflow.com
+google.com
+youtube.com
+wikipedia.org
+youtube.com
+wikipedia.org
+youtube.com
+wikipedia.org
+vnexpress.net
+youtube.com

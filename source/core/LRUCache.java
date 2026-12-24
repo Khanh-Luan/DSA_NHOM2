@@ -1,22 +1,110 @@
 package core;
 
+import ds.DoublyLinkedList;
+import ds.MyHashMap;
+import model.CacheNode;
 import model.CacheStats;
-import model.WebPage;
 
-public interface LRUCache {
-    WebPage get(String url);
+// Bo dem LRU (Least Recently Used): bo trang lau nhat khong dung - O(1)
+// Dau danh sach = moi dung nhat (MRU), cuoi danh sach = lau nhat (LRU)
+public class LRUCache implements CachePolicy {
+    private final int capacity;
+    private final MyHashMap<String, CacheNode> map;
+    private final DoublyLinkedList list;
+    private final CacheStats stats;
+    private String lastEvicted;
 
-    boolean put(WebPage page);
+    public LRUCache(int capacity) {
+        if (capacity < 0) {
+            throw new IllegalArgumentException("Dung luong k khong duoc am.");
+        }
+        this.capacity = capacity;
+        this.map = new MyHashMap<>();
+        this.list = new DoublyLinkedList();
+        this.stats = new CacheStats();
+    }
 
-    boolean invalidate(String url);
+    @Override
+    public String getName() {
+        return "LRU";
+    }
 
-    void clear();
+    @Override
+    public String get(String url) {
+        lastEvicted = null;
+        if (url == null || capacity == 0) {
+            stats.recordMiss();
+            return null;
+        }
+        CacheNode node = map.get(url);
+        if (node == null) {
+            stats.recordMiss();
+            return null;
+        }
+        // Vua truy cap -> dua len dau danh sach
+        list.moveToHead(node);
+        stats.recordHit();
+        return node.url;
+    }
 
-    int getItemCount();
+    @Override
+    public void put(String url) {
+        lastEvicted = null;
+        if (url == null || capacity == 0) {
+            return;
+        }
+        CacheNode node = map.get(url);
+        if (node != null) {
+            list.moveToHead(node);
+            return;
+        }
+        if (list.size() >= capacity) {
+            CacheNode old = list.removeLast();
+            if (old != null) {
+                map.remove(old.url); // nho xoa khoi map (Buoi 9 - Slide 51)
+                lastEvicted = old.url;
+                stats.recordEviction();
+            }
+        }
+        CacheNode x = new CacheNode(url);
+        list.addFirst(x);
+        map.put(url, x);
+    }
 
-    long getCurrentBytes();
+    @Override
+    public boolean visit(String url) {
+        if (get(url) != null) {
+            return true;
+        }
+        put(url);
+        return false;
+    }
 
-    CacheStats getStats();
+    @Override
+    public CacheStats getStats() {
+        return stats;
+    }
 
-    WebPage[] getOrderedPages();
+    @Override
+    public String getLastEvicted() {
+        return lastEvicted;
+    }
+
+    @Override
+    public int getSize() {
+        return list.size();
+    }
+
+    @Override
+    public String getState() {
+        return list.toString();
+    }
+
+    public MyHashMap<String, CacheNode> getHashMap() {
+        return map;
+    }
+
+    public DoublyLinkedList getList() {
+        return list;
+    }
 }
