@@ -21,6 +21,8 @@ public class CacheTest {
         check("5. LFUCache (tan suat & hoa tan suat theo LRU)", CacheTest::testLFU);
         check("6. Mo phong file data/access_trace.txt", CacheTest::testSimulation);
 
+        check("7. Chuan hoa URL (hoa/thuong, http, dau /)", CacheTest::testNormalizeUrl);
+
         System.out.println("--------------------------------");
         System.out.println("KET QUA: " + pass + " PASS | " + fail + " FAIL");
         if (fail > 0) {
@@ -145,6 +147,11 @@ public class CacheTest {
         lfu.put("4"); // 1 va 3 cung freq 2 -> bo 1 vi cu hon (LRU)
         must("1".equals(lfu.getLastEvicted()), "Hoa tan suat phai bo 1");
         must(lfu.getSize() == 2 && lfu.getMinFreq() == 1, "Sai size/minFreq");
+    }
+
+    private static void testNormalizeUrl() {
+        must(TraceSimulator.normalizeUrl("HTTPS://Google.com/").equals("google.com"), "Ten mien phai ve chu thuong");
+        must(TraceSimulator.normalizeUrl("GitHub.com/Docs").equals("github.com/Docs"), "Duong dan phai giu nguyen");
     }
 
     private static void testSimulation() {

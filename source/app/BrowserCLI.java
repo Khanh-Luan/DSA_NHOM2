@@ -42,6 +42,9 @@ public class BrowserCLI {
             String choice = sc.nextLine().trim();
             if ("1".equals(choice)) {
                 System.out.print("Duong dan file (Enter = " + DEFAULT_TRACE + "): ");
+                if (!sc.hasNextLine()) {
+                    break;
+                }
                 String path = sc.nextLine().trim();
                 TraceSimulator.runComparison(path.isEmpty() ? DEFAULT_TRACE : path, CSV_OUT, HTML_OUT);
             } else if ("2".equals(choice)) {
@@ -72,8 +75,14 @@ public class BrowserCLI {
 
     private static void runInteractive(Scanner sc) {
         System.out.print("Chon chien luoc (1=LRU, 2=FIFO, 3=LFU): ");
+        if (!sc.hasNextLine()) {
+            return;
+        }
         String mode = sc.nextLine().trim();
         System.out.print("Nhap dung luong k (vd 3): ");
+        if (!sc.hasNextLine()) {
+            return;
+        }
         int k;
         try {
             k = Integer.parseInt(sc.nextLine().trim());

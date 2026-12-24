@@ -35,7 +35,12 @@ public class TraceSimulator {
         while (s.endsWith("/") && s.length() > 1) {
             s = s.substring(0, s.length() - 1);
         }
-        return s;
+        // Ten mien khong phan biet hoa thuong, nhung duong dan thi co
+        int slash = s.indexOf('/');
+        if (slash < 0) {
+            return s.toLowerCase(Locale.ROOT);
+        }
+        return s.substring(0, slash).toLowerCase(Locale.ROOT) + s.substring(slash);
     }
 
     // Doc chuoi truy cap tu file van ban (bo dong trong va dong #)
